@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cocoroa（ココロア）— 大好きなぬいぐるみに心を宿すAIネックレス</title>
+  <meta name="description" content="お子さまの大好きなぬいぐるみが、AIの力でおしゃべりを始めます。写真を撮るだけでキャラクターと声を自動生成。知育・英語学習・育児サポートを1台で。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================
+       CSS Custom Properties
+       ======================================== */
+    :root {
+      --color-primary: #FF6B6B;
+      --color-primary-dark: #E85555;
+      --color-primary-light: #FF8A8A;
+      --color-secondary: #4ECDC4;
+      --color-accent: #FFE66D;
+      --color-bg: #FFFBF7;
+      --color-bg-warm: #FFF5ED;
+      --color-bg-cool: #F0F7FF;
+      --color-bg-mint: #F0FBF8;
+      --color-text: #2D3436;
+      --color-text-secondary: #636E72;
+      --color-text-light: #B2BEC3;
+      --color-white: #FFFFFF;
+      --color-dark: #2D3436;
+      --color-border: #E8ECF0;
+      --color-pink: #F5A0C0;
+      --color-blue: #7AB8E0;
+      --color-yellow: #F5D76E;
+
+      --font-heading: 'Outfit', 'Noto Sans JP', sans-serif;
+      --font-body: 'Noto Sans JP', 'Outfit', sans-serif;
+
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 8px 30px rgba(0,0,0,0.08);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.1);
+      --shadow-glow: 0 0 40px rgba(255,107,107,0.2);
+
+      --container: 1200px;
+      --space: 20px;
+    }
+
+    /* ========================================
+       Reset & Base
+       ======================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 calc(var(--space) * 2);
+    }
+
+    section {
+      padding: calc(var(--space) * 6) 0;
+      position: relative;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      text-align: center;
+      margin-bottom: calc(var(--space) * 1);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--color-text-secondary);
+      max-width: 600px;
+      margin: 0 auto calc(var(--space) * 3);
+      line-height: 1.8;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: 12px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255,230,109,0.4);
+    }
+
+    .accent { color: var(--color-primary); }
+
+    /* ========================================
+       Buttons
+       ======================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      color: var(--color-white);
+      border-radius: var(--radius-pill);
+      padding: 18px 44px;
+      font-size: 17px;
+      box-shadow: 0 8px 30px rgba(255,107,107,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(255,107,107,0.4);
+    }
+
+    .btn-outline {
+      background: var(--color-white);
+      color: var(--color-dark);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      padding: 16px 40px;
+      font-size: 16px;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: rgba(255,107,107,0.04);
+    }
+
+    /* ========================================
+       Navigation
+       ======================================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(255,251,247,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      transition: all 0.3s ease;
+    }
+
+    .nav.scrolled {
+      background: rgba(255,251,247,0.96);
+      box-shadow: 0 2px 20px rgba(255,107,107,0.08);
+    }
+
+    .nav-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 calc(var(--space) * 2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .nav-logo {
+      font-family: 'Outfit', var(--font-heading);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--color-text);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--space) * 1.8);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--color-primary); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)) !important;
+      color: var(--color-white) !important;
+      padding: 10px 28px !important;
+      border-radius: var(--radius-pill) !important;
+      font-weight: 600 !important;
+      font-size: 14px !important;
+      transition: all 0.3s ease !important;
+      box-shadow: 0 4px 16px rgba(255,107,107,0.3);
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+    }
+
+    .nav-hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--color-text);
+      transition: all 0.3s;
+      border-radius: 2px;
+    }
+
+    /* ========================================
+       Hero Section
+       ======================================== */
+    .hero {
+      padding-top: calc(72px + var(--space) * 4);
+      padding-bottom: calc(var(--space) * 2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(78,205,196,0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      left: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,107,107,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--space) * 3);
+      align-items: center;
+    }
+
+    .hero-content { max-width: 540px; position: relative; z-index: 2; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-white);
+      border: 1px solid rgba(255,107,107,0.2);
+      border-radius: var(--radius-pill);
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: calc(var(--space) * 1.5);
+    }
+
+    .hero-badge .pulse {
+      width: 8px;
+      height: 8px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255,230,109,0.5);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.3); }
+    }
+
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      margin-bottom: calc(var(--space) * 1.2);
+      color: var(--color-text);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero-description {
+      font-size: 17px;
+      color: var(--color-text-secondary);
+      line-height: 1.9;
+      margin-bottom: calc(var(--space) * 2);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space);
+      flex-wrap: wrap;
+      margin-bottom: calc(var(--space) * 2.5);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: calc(var(--space) * 2);
+    }
+
+    .hero-stat { text-align: left; }
+
+    .hero-stat-value {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-text);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-stat-value::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: rgba(255,230,109,0.35);
+      border-radius: 3px;
+      z-index: -1;
+    }
+
+    .hero-stat-label {
+      font-size: 12px;
+      color: var(--color-text-light);
+      font-weight: 500;
+    }
+
+    /* 3D Viewer */
+    .hero-3d {
+      position: relative;
+      z-index: 2;
+    }
+
+    .viewer-3d {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: linear-gradient(145deg, #FFF5ED, #FFFBF7, #F0F7FF);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .viewer-3d iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .viewer-3d-overlay {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-pill);
+      padding: 8px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      box-shadow: var(--shadow-sm);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .viewer-3d-overlay svg {
+      width: 14px;
+      height: 14px;
+      animation: rotate-hint 3s ease-in-out infinite;
+    }
+
+    @keyframes rotate-hint {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      75% { transform: rotate(-15deg); }
+    }
+
+    /* ========================================
+       Social Proof Bar
+       ======================================== */
+    .social-proof {
+      padding: calc(var(--space) * 2.5) 0;
+      background: var(--color-white);
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .social-proof-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--space) * 3);
+      flex-wrap: wrap;
+    }
+
+    .social-proof-item {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+
+    .social-proof-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(255,230,109,0.18);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .social-proof-item strong {
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    /* ========================================
+       Problem Section
+       ======================================== */
+    .problem {
+      background: var(--color-white);
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(var(--space) * 1.5);
+    }
+
+    .problem-card {
+      background: var(--color-bg);
+      border-radius: var(--radius-lg);
+      padding: calc(var(--space) * 2);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .problem-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(255,107,107,0.15);
+    }
+
+    .problem-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--color-white);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto var(--space);
+      box-shadow: var(--shadow-sm);
+      border: 2px solid rgba(255,230,109,0.2);
+    }
+
+    .problem-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .problem-card p {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ========================================
+       Arrow transition
+       ======================================== */
+    .section-arrow {
+      text-align: center;
+      padding: calc(var(--space) * 2) 0;
+      background: var(--color-white);
+    }
+
+    .section-arrow svg {
+      width: 48px;
+      height: 48px;
+      color: var(--color-accent);
+      filter: drop-shadow(0 2px 6px rgba(255,230,109,0.3));
+      animation: bounce-down 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce-down {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* ========================================
+       How It Works
+       ======================================== */
+    .how-it-works {
+      background: var(--color-bg);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(var(--space) * 2);
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 50px;
+      left: calc(16.66% + 28px);
+      right: calc(16.66% + 28px);
+      height: 3px;
+      background: linear-gradient(90deg, #FF6B6B, #4ECDC4);
+      border-radius: 4px;
+      z-index: 0;
+    }
+
+    .step {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-number {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      color: var(--color-white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 auto calc(var(--space) * 1.5);
+      box-shadow: 0 6px 20px rgba(255,107,107,0.3);
+      position: relative;
+    }
+
+    .step-number::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 3px solid var(--color-accent);
+      opacity: 0.5;
+    }
+
+    .step-visual {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--color-white);
+      border-radius: var(--radius-lg);
+      margin-bottom: calc(var(--space) * 1.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--color-border);
+    }
+
+    .step h3 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ========================================
+       Features Section
+       ======================================== */
+    .features {
+      background: var(--color-white);
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--space) * 4);
+      align-items: center;
+      margin-bottom: calc(var(--space) * 5);
+    }
+
+    .feature-row:last-child { margin-bottom: 0; }
+    .feature-row.reverse .feature-visual { order: -1; }
+
+    .feature-visual {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-visual.bg-warm { background: linear-gradient(135deg, #FFF5ED, #FFF0E8); }
+    .feature-visual.bg-cool { background: linear-gradient(135deg, #FFFBF7, #FFE4D6); }
+    .feature-visual.bg-mint { background: linear-gradient(135deg, #E8FBF5, #D6F5EC); }
+    .feature-visual.bg-purple { background: linear-gradient(135deg, #F0E8FF, #E4D6FF); }
+
+    .feature-content h3 {
+      font-size: clamp(24px, 3vw, 32px);
+      margin-bottom: var(--space);
+    }
+
+    .feature-content p {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+      line-height: 1.9;
+      margin-bottom: calc(var(--space) * 1.5);
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    .feature-check {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(255,230,109,0.3);
+    }
+
+    .feature-check svg {
+      width: 12px;
+      height: 12px;
+      color: #8B6914;
+    }
+
+    /* ========================================
+       Product 3D Section
+       ======================================== */
+    .product-3d {
+      background: linear-gradient(180deg, var(--color-bg) 0%, #FFF5ED 100%);
+      padding: calc(var(--space) * 6) 0;
+    }
+
+    .color-selector {
+      display: flex;
+      justify-content: center;
+      gap: calc(var(--space) * 1.5);
+      margin-bottom: calc(var(--space) * 2);
+    }
+
+    .color-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--color-border);
+      background: var(--color-white);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .color-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .color-btn.active {
+      border-color: var(--color-primary);
+      background: rgba(255,107,107,0.06);
+    }
+
+    .color-btn .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .dot-pink { background: linear-gradient(135deg, #F5A0C0, #E88AAE); }
+    .dot-blue { background: linear-gradient(135deg, #7AB8E0, #5CA3D0); }
+    .dot-yellow { background: linear-gradient(135deg, #F5D76E, #E8C44E); }
+
+    .model-viewers {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .model-viewer {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      background: linear-gradient(145deg, #FFF5ED, #FFFBF7);
+    }
+
+    .model-viewer.active { display: block; }
+
+    .model-viewer iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .model-caption {
+      text-align: center;
+      margin-top: calc(var(--space) * 1.5);
+      font-size: 13px;
+      color: var(--color-text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .model-caption svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ========================================
+       Use Cases
+       ======================================== */
+    .use-cases {
+      background: var(--color-bg);
+    }
+
+    .use-case-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: calc(var(--space) * 1.5);
+    }
+
+    .use-case-card {
+      background: var(--color-white);
+      border-radius: var(--radius-lg);
+      padding: calc(var(--space) * 2);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid var(--color-border);
+    }
+
+    .use-case-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(255,107,107,0.2);
+    }
+
+    .use-case-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: var(--space);
+    }
+
+    .use-case-icon.icon-home { background: #FFF5ED; }
+    .use-case-icon.icon-english { background: #FFFBF7; }
+    .use-case-icon.icon-sleep { background: #F0E8FF; }
+    .use-case-icon.icon-grow { background: #E8FBF5; }
+
+    .use-case-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .use-case-card p {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.8;
+    }
+
+    .use-case-quote {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--color-text);
+      font-style: italic;
+      border-left: 3px solid var(--color-secondary);
+    }
+
+    /* ========================================
+       Safety Section
+       ======================================== */
+    .safety {
+      background: var(--color-white);
+    }
+
+    .safety-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(var(--space) * 1.5);
+    }
+
+    .safety-item {
+      text-align: center;
+      padding: calc(var(--space) * 2) var(--space);
+      background: var(--color-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+      transition: transform 0.3s ease;
+    }
+
+    .safety-item:hover { transform: translateY(-3px); }
+
+    .safety-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--color-white);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid rgba(255,230,109,0.15);
+    }
+
+    .safety-item h4 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .safety-item p {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ========================================
+       Pricing Section
+       ======================================== */
+    .pricing {
+      background: var(--color-bg);
+    }
+
+    .pricing-card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--color-white);
+      border-radius: var(--radius-xl);
+      padding: calc(var(--space) * 2.5);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--color-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #FF6B6B, var(--color-accent), #4ECDC4);
+    }
+
+    .pricing-device {
+      margin-bottom: calc(var(--space) * 1.5);
+      padding-bottom: calc(var(--space) * 1.5);
+      border-bottom: 1px solid var(--color-border);
+      text-align: center;
+    }
+
+    .pricing-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .pricing-name {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .pricing-price {
+      font-family: var(--font-heading);
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    .pricing-price .currency { font-size: 18px; vertical-align: super; font-weight: 500; }
+    .pricing-price .unit { font-size: 15px; font-weight: 400; color: var(--color-text-secondary); }
+
+    .pricing-sub {
+      margin-bottom: calc(var(--space) * 1.5);
+      text-align: center;
+    }
+
+    .pricing-sub .pricing-price { font-size: 34px; }
+
+    .pricing-colors {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .color-option {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid var(--color-white);
+      box-shadow: var(--shadow-sm), 0 0 0 1px var(--color-border);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .color-option:hover { transform: scale(1.15); }
+    .color-option.color-pink { background: linear-gradient(135deg, #F5A0C0, #E88AAE); }
+    .color-option.color-blue { background: linear-gradient(135deg, #7AB8E0, #5CA3D0); }
+    .color-option.color-yellow { background: linear-gradient(135deg, #F5D76E, #E8C44E); }
+
+    .pricing-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: calc(var(--space) * 1.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .pricing-features li .check-icon {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(255,230,109,0.25);
+    }
+
+    .pricing-features li .check-icon svg {
+      width: 11px;
+      height: 11px;
+      color: #8B6914;
+    }
+
+    /* ========================================
+       Testimonials
+       ======================================== */
+    .testimonials {
+      background: var(--color-white);
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(var(--space) * 1.5);
+    }
+
+    .testimonial-card {
+      background: var(--color-bg);
+      border-radius: var(--radius-lg);
+      padding: calc(var(--space) * 2);
+      border: 1px solid var(--color-border);
+      transition: transform 0.3s ease;
+    }
+
+    .testimonial-card:hover { transform: translateY(-3px); }
+
+    .testimonial-stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+
+    .testimonial-stars svg {
+      width: 18px;
+      height: 18px;
+      color: var(--color-accent);
+      filter: drop-shadow(0 1px 3px rgba(255,230,109,0.4));
+    }
+
+    .testimonial-text {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--color-text);
+      margin-bottom: var(--space);
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .testimonial-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .testimonial-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .testimonial-role {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+
+    /* ========================================
+       FAQ Section
+       ======================================== */
+    .faq {
+      background: var(--color-bg);
+    }
+
+    .faq-list {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      transition: box-shadow 0.3s;
+    }
+
+    .faq-item:hover { box-shadow: var(--shadow-sm); }
+
+    .faq-item.active {
+      border-color: rgba(255,107,107,0.25);
+      box-shadow: var(--shadow-md);
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text);
+      text-align: left;
+      gap: var(--space);
+    }
+
+    .faq-toggle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      background: var(--color-bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .faq-toggle svg {
+      width: 14px;
+      height: 14px;
+      color: var(--color-primary);
+      transition: transform 0.3s;
+    }
+
+    .faq-item.active .faq-toggle {
+      background: var(--color-accent);
+    }
+
+    .faq-item.active .faq-toggle svg {
+      color: #8B6914;
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .faq-answer-inner {
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.9;
+    }
+
+    .faq-item.active .faq-answer { max-height: 300px; }
+
+    /* ========================================
+       CTA Section
+       ======================================== */
+    .cta {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF7E5F 50%, #4ECDC4 100%);
+      color: var(--color-white);
+      text-align: center;
+      padding: calc(var(--space) * 5) 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cta .container { position: relative; z-index: 1; }
+
+    .cta h2 {
+      color: var(--color-white);
+      margin-bottom: 12px;
+    }
+
+    .cta p {
+      font-size: 17px;
+      opacity: 0.92;
+      margin-bottom: calc(var(--space) * 2);
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta .btn-primary {
+      background: var(--color-white);
+      color: var(--color-primary);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      font-size: 18px;
+      padding: 20px 48px;
+    }
+
+    .cta .btn-primary:hover {
+      background: var(--color-bg);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    }
+
+    /* ========================================
+       Footer
+       ======================================== */
+    .footer {
+      background: var(--color-dark);
+      color: rgba(255,255,255,0.6);
+      padding: calc(var(--space) * 4) 0 calc(var(--space) * 2);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: calc(var(--space) * 3);
+      margin-bottom: calc(var(--space) * 3);
+    }
+
+    .footer-brand .footer-logo {
+      font-family: 'Outfit', var(--font-heading);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--color-white);
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .footer-brand p {
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .footer-col h4 {
+      color: var(--color-white);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: var(--color-white); }
+
+    .footer-bottom {
+      padding-top: calc(var(--space) * 2);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+
+    .footer-social a {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+      font-size: 16px;
+    }
+
+    .footer-social a:hover {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    /* ========================================
+       Responsive
+       ======================================== */
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-content { max-width: 100%; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-3d { max-width: 480px; margin: 0 auto; }
+      .feature-row { grid-template-columns: 1fr; gap: calc(var(--space) * 2); }
+      .feature-row.reverse .feature-visual { order: 0; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      section { padding: calc(var(--space) * 4) 0; }
+      .nav-links { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--color-white); flex-direction: column; padding: var(--space); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-md); }
+      .nav-links.open { display: flex; }
+      .nav-hamburger { display: flex; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+      .steps::before { display: none; }
+      .use-case-grid { grid-template-columns: 1fr; }
+      .safety-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonial-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: var(--space); text-align: center; }
+      .color-selector { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 var(--space); }
+      .hero { min-height: auto; padding-top: calc(72px + var(--space) * 3); }
+      .safety-grid { grid-template-columns: 1fr; }
+      .pricing-card { padding: calc(var(--space) * 1.5); }
+      .color-btn { padding: 10px 20px; font-size: 13px; }
+    }
+
+    /* ========================================
+       Animations
+       ======================================== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.2s; }
+    .stagger-3 { transition-delay: 0.3s; }
+    .stagger-4 { transition-delay: 0.4s; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">cocoroa</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">機能</a></li>
+        <li><a href="#how-it-works">使い方</a></li>
+        <li><a href="#product">デバイス</a></li>
+        <li><a href="#pricing">料金</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#cta" class="nav-cta">事前登録する</a></li>
+      </ul>
+      <button class="nav-hamburger" onclick="toggleMenu()" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse"></span>
+            2026年夏 日本ローンチ予定
+          </div>
+          <h1>大好きなぬいぐるみに<br><span class="accent">心を宿す</span><br>AIネックレス</h1>
+          <p class="hero-description">
+            お子さまのお気に入りのぬいぐるみが、AIの力でおしゃべりを始めます。<br>
+            写真を撮るだけで世界にひとつだけのキャラクターと声を自動生成。
+          </p>
+          <div class="hero-actions">
+            <a href="#cta" class="btn btn-primary">事前登録する</a>
+            <a href="#how-it-works" class="btn btn-outline">使い方を見る</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value">3歳〜</div>
+              <div class="hero-stat-label">対象年齢</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">2言語</div>
+              <div class="hero-stat-label">日本語・英語対応</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">3色</div>
+              <div class="hero-stat-label">カラーバリエーション</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-3d">
+          <div class="viewer-3d">
+            <iframe
+              title="cocoroa Dream Girly"
+              src="https://sketchfab.com/models/6fd1ec0bbbd0436082d973cb146669fa/embed?autostart=1&transparent=1&ui_animations=0&ui_infos=0&ui_stop=0&ui_inspector=0&ui_watermark_link=0&ui_watermark=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&camera=0&preload=1&ui_hint=2"
+              allow="autoplay; fullscreen; xr-spatial-tracking"
+              loading="lazy"
+            ></iframe>
+            <div class="viewer-3d-overlay">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
+              ドラッグで360°回転
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Proof -->
+  <div class="social-proof">
+    <div class="container">
+      <div class="social-proof-inner">
+        <div class="social-proof-item">
+          <div class="social-proof-icon">&#x1F3AF;</div>
+          <span><strong>特許出願予定</strong>の世界初*技術</span>
+        </div>
+        <div class="social-proof-item">
+          <div class="social-proof-icon">&#x1F9E0;</div>
+          <span><strong>知育</strong> &times; <strong>AI</strong> &times; <strong>ぬいぐるみ</strong></span>
+        </div>
+        <div class="social-proof-item">
+          <div class="social-proof-icon">&#x1F4F1;</div>
+          <span><strong>スクリーンフリー</strong>で安心</span>
+        </div>
+        <div class="social-proof-item">
+          <div class="social-proof-icon">&#x1F30F;</div>
+          <span><strong>日英バイリンガル</strong>対応</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problem Section -->
+  <section class="problem" id="problem">
+    <div class="container">
+      <span class="section-label">Pain Points</span>
+      <h2>こんなお悩み、ありませんか？</h2>
+      <p class="section-subtitle">忙しい毎日の子育て。テクノロジーに頼りたいけど、スクリーンタイムの増加が気になる。そんなジレンマを抱えるママ・パパへ。</p>
+      <div class="problem-grid">
+        <div class="problem-card fade-up stagger-1">
+          <div class="problem-icon">&#x1F4F1;</div>
+          <h3>YouTube・スマホに頼りがちな育児</h3>
+          <p>忙しい毎日、つい動画に頼ってしまう。スクリーンタイムの増加に罪悪感を感じていませんか？</p>
+        </div>
+        <div class="problem-card fade-up stagger-2">
+          <div class="problem-icon">&#x1F3A8;</div>
+          <h3>おもちゃは「買って終わり」</h3>
+          <p>高価な知育玩具を買っても、すぐに飽きてしまう。継続的に遊び続けられるおもちゃが少ない。</p>
+        </div>
+        <div class="problem-card fade-up stagger-3">
+          <div class="problem-icon">&#x1F1EC;&#x1F1E7;</div>
+          <h3>英語、いつから始める？</h3>
+          <p>幼児期の英語教育は大事だとわかっていても、教室に通わせるのはハードルが高い。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Arrow -->
+  <div class="section-arrow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+
+  <!-- How It Works -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <span class="section-label">How It Works</span>
+      <h2>かんたん3ステップ</h2>
+      <p class="section-subtitle">難しい設定は一切なし。アプリをダウンロードして、お気に入りのぬいぐるみを撮影するだけ。</p>
+      <div class="steps">
+        <div class="step fade-up stagger-1">
+          <div class="step-number">1</div>
+          <div class="step-visual">&#x1F4F7;</div>
+          <h3>写真を撮る</h3>
+          <p>お子さまのお気に入りのぬいぐるみを<br>アプリで撮影するだけ</p>
+        </div>
+        <div class="step fade-up stagger-2">
+          <div class="step-number">2</div>
+          <div class="step-visual">&#x2728;</div>
+          <h3>キャラクター生成</h3>
+          <p>名前や思い出を入力すると<br>AIがキャラクターと声を自動生成</p>
+        </div>
+        <div class="step fade-up stagger-3">
+          <div class="step-number">3</div>
+          <div class="step-visual">&#x1F4AC;</div>
+          <h3>おしゃべり開始</h3>
+          <p>AIネックレスをぬいぐるみに装着<br>世界にひとつだけの会話が始まる</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <span class="section-label">Features</span>
+      <h2>cocoroaの特長</h2>
+      <p class="section-subtitle">テクノロジーの力で、お子さまの想像力と言語能力を育む4つの機能。</p>
+
+      <!-- Feature 1 -->
+      <div class="feature-row fade-up">
+        <div class="feature-content">
+          <span class="section-label">World's First*</span>
+          <h3>写真から自動生成される<br>世界にひとつだけのキャラクター</h3>
+          <p>ぬいぐるみの写真を撮影するだけで、AIがキャラクターの性格と声を自動生成。お子さまが大切にしているぬいぐるみが、唯一無二の存在として話し始めます。</p>
+          <ul class="feature-list">
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>どんなぬいぐるみにも対応</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>名前・思い出・存在タイプを反映した性格生成</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>キャラクターに合った声を自動生成</li>
+          </ul>
+        </div>
+        <div class="feature-visual bg-warm">&#x1F9F8;&#x2728;</div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-row reverse fade-up">
+        <div class="feature-content">
+          <span class="section-label">Memory System</span>
+          <h3>使うほど深まる<br>お子さまだけの特別な会話</h3>
+          <p>独自の二層メモリシステムにより、会話を重ねるほどお子さまのことを覚えていきます。「昨日の公園、楽しかったね」——まるで本当の友達のような存在に。</p>
+          <ul class="feature-list">
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>長期記憶と短期記憶の二層構造</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>お子さまの好みや出来事を記憶</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>「思い出タブ」で会話履歴を振り返り</li>
+          </ul>
+        </div>
+        <div class="feature-visual bg-cool">&#x1F9E0;&#x1F4AD;</div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-row fade-up">
+        <div class="feature-content">
+          <span class="section-label">Bilingual</span>
+          <h3>話すだけで<br>自然に英語が身につく</h3>
+          <p>日本語と英語のバイリンガル対応。大好きなぬいぐるみと英語でおしゃべりすることで、学習のハードルをぐっと下げます。英語教室いらずの英会話体験。</p>
+          <ul class="feature-list">
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>日本語・英語を自然に切り替え</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>子どもの発話レベルに合わせた対話</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>楽しいから続く、最高の英語学習環境</li>
+          </ul>
+        </div>
+        <div class="feature-visual bg-mint">&#x1F1EF;&#x1F1F5; &#x1F1EC;&#x1F1E7;</div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-row reverse fade-up">
+        <div class="feature-content">
+          <span class="section-label">For Parents</span>
+          <h3>育児をもっとラクに。<br>「お願い機能」</h3>
+          <p>アプリから「歯磨きするよう促して」「お片付けしようと言って」とAIにお願いするだけ。お子さまが大好きなぬいぐるみの声で伝えるから、素直に聞いてくれます。</p>
+          <ul class="feature-list">
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>アプリから簡単にAIへ指示</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>ぬいぐるみの声だから子どもが聞き入れやすい</li>
+            <li><span class="feature-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>歯磨き、お片付け、就寝など育児をサポート</li>
+          </ul>
+        </div>
+        <div class="feature-visual bg-purple">&#x1F4F1;&#x1F49C;</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product 3D Section -->
+  <section class="product-3d" id="product">
+    <div class="container">
+      <span class="section-label">Product Design</span>
+      <h2>3色のカラーバリエーション</h2>
+      <p class="section-subtitle">お子さまの好みに合わせて選べる3つのカラー。<br>360°回転して、デバイスのデザインをご確認ください。</p>
+
+      <div class="color-selector">
+        <button class="color-btn active" onclick="switchModel('pink', this)">
+          <span class="dot dot-pink"></span>
+          Dream Girly
+        </button>
+        <button class="color-btn" onclick="switchModel('blue', this)">
+          <span class="dot dot-blue"></span>
+          Cool Future
+        </button>
+        <button class="color-btn" onclick="switchModel('yellow', this)">
+          <span class="dot dot-yellow"></span>
+          Energy Pop
+        </button>
+      </div>
+
+      <div class="model-viewers">
+        <div class="model-viewer active" id="model-pink">
+          <iframe
+            title="Dream Girly"
+            src="https://sketchfab.com/models/6fd1ec0bbbd0436082d973cb146669fa/embed?autostart=1&transparent=1&ui_animations=0&ui_infos=0&ui_stop=0&ui_inspector=0&ui_watermark_link=0&ui_watermark=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&camera=0&preload=1&ui_hint=0"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <div class="model-viewer" id="model-blue">
+          <iframe
+            title="Cool Future"
+            src="https://sketchfab.com/models/8b4a5ecdcdc141e188044be8a5e2c715/embed?autostart=1&transparent=1&ui_animations=0&ui_infos=0&ui_stop=0&ui_inspector=0&ui_watermark_link=0&ui_watermark=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&camera=0&preload=1&ui_hint=0"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <div class="model-viewer" id="model-yellow">
+          <iframe
+            title="Energy Pop"
+            src="https://sketchfab.com/models/44a08c711d884e5b8950fe9ea10e6ac3/embed?autostart=1&transparent=1&ui_animations=0&ui_infos=0&ui_stop=0&ui_inspector=0&ui_watermark_link=0&ui_watermark=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&camera=0&preload=1&ui_hint=0"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+
+      <p class="model-caption">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
+        マウスドラッグまたはスワイプで360°回転できます
+      </p>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="use-cases" id="use-cases">
+    <div class="container">
+      <span class="section-label">Use Cases</span>
+      <h2>こんなシーンで活躍します</h2>
+      <p class="section-subtitle">日常のさまざまなシーンで、お子さまの成長をサポート。</p>
+      <div class="use-case-grid">
+        <div class="use-case-card fade-up stagger-1">
+          <div class="use-case-icon icon-home">&#x1F3E0;</div>
+          <h3>おうち時間に</h3>
+          <p>テレビやタブレットの代わりに、ぬいぐるみとの会話で豊かなおうち時間を。スクリーンフリーだから安心です。</p>
+          <div class="use-case-quote">「YouTubeを見せる罪悪感がなくなりました」</div>
+        </div>
+        <div class="use-case-card fade-up stagger-2">
+          <div class="use-case-icon icon-english">&#x1F4DA;</div>
+          <h3>英語の練習に</h3>
+          <p>大好きなぬいぐるみと英語でおしゃべり。教室に通わなくても、自宅で自然な英会話練習ができます。</p>
+          <div class="use-case-quote">「英語教室を嫌がっていた子が自分から話しかけてる」</div>
+        </div>
+        <div class="use-case-card fade-up stagger-3">
+          <div class="use-case-icon icon-sleep">&#x1F31B;</div>
+          <h3>寝かしつけに</h3>
+          <p>おやすみ前のぬいぐるみとの会話が、安心感のある入眠ルーティンに。お願い機能で「そろそろ寝ようね」と促すことも。</p>
+          <div class="use-case-quote">「寝かしつけがぐっと楽になりました」</div>
+        </div>
+        <div class="use-case-card fade-up stagger-4">
+          <div class="use-case-icon icon-grow">&#x1F4DD;</div>
+          <h3>成長の記録に</h3>
+          <p>「思い出タブ」にすべての会話履歴が残ります。子どもが初めて話した言葉や、面白かったやりとりをいつでも振り返れます。</p>
+          <div class="use-case-quote">「子どもの成長が会話の記録で残るのが嬉しい」</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safety -->
+  <section class="safety" id="safety">
+    <div class="container">
+      <span class="section-label">Safety &amp; Privacy</span>
+      <h2>安心・安全へのこだわり</h2>
+      <p class="section-subtitle">お子さまが使うものだから、安全性とプライバシー保護を最優先に設計しています。</p>
+      <div class="safety-grid">
+        <div class="safety-item fade-up stagger-1">
+          <div class="safety-icon">&#x1F512;</div>
+          <h4>通信の暗号化</h4>
+          <p>すべての通信をTLS/HTTPSで暗号化。お子さまの会話データを守ります。</p>
+        </div>
+        <div class="safety-item fade-up stagger-2">
+          <div class="safety-icon">&#x1F6E1;</div>
+          <h4>安全な会話設計</h4>
+          <p>暴力的・年齢不相応な内容を排除したAI設計。安心してお使いいただけます。</p>
+        </div>
+        <div class="safety-item fade-up stagger-3">
+          <div class="safety-icon">&#x1F50D;</div>
+          <h4>プライバシー保護</h4>
+          <p>音声データは認識精度向上にのみ使用。会話内容のAI学習利用は行いません。</p>
+        </div>
+        <div class="safety-item fade-up stagger-4">
+          <div class="safety-icon">&#x2714;&#xFE0F;</div>
+          <h4>ST認証取得予定</h4>
+          <p>子ども向け製品安全認証(ST認証)の取得を進めています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <span class="section-label">Pricing</span>
+      <h2>料金プラン</h2>
+      <p class="section-subtitle">デバイス本体とシンプルな月額プランで、すべての機能をご利用いただけます。</p>
+      <div class="pricing-card fade-up">
+        <div class="pricing-device">
+          <div class="pricing-label">AIネックレス本体</div>
+          <div class="pricing-name">cocoroa Device</div>
+          <div class="pricing-price"><span class="currency">&yen;</span>14,800 <span class="unit">(税込)</span></div>
+          <div class="pricing-colors">
+            <div class="color-option color-pink" title="Dream Girly"></div>
+            <div class="color-option color-blue" title="Cool Future"></div>
+            <div class="color-option color-yellow" title="Energy Pop"></div>
+          </div>
+        </div>
+        <div class="pricing-sub">
+          <div class="pricing-label">月額サブスクリプション</div>
+          <div class="pricing-price"><span class="currency">&yen;</span>480 <span class="unit">/月(税込)</span></div>
+        </div>
+        <ul class="pricing-features">
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>AIキャラクター自動生成</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>無制限のAI音声会話</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>日本語・英語バイリンガル対応</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>お願い機能（育児サポート）</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>思い出タブ（会話履歴）</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>メモリシステム（パーソナライズ）</li>
+          <li><span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>アプリアップデート無料</li>
+        </ul>
+        <a href="#cta" class="btn btn-primary" style="width: 100%;">事前登録する</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <span class="section-label">Voices</span>
+      <h2>テストユーザーの声</h2>
+      <p class="section-subtitle">プロトタイプテストに参加いただいたご家族からの反応です。</p>
+      <div class="testimonial-grid">
+        <div class="testimonial-card fade-up stagger-1">
+          <div class="testimonial-stars">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p class="testimonial-text">「ぬいぐるみが話し始めた瞬間、娘の目がキラキラ輝きました。毎日自分から話しかけに行っています。YouTubeを見る時間が自然と減りました。」</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">M</div>
+            <div>
+              <div class="testimonial-name">M.K さん</div>
+              <div class="testimonial-role">4歳女の子のママ</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up stagger-2">
+          <div class="testimonial-stars">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p class="testimonial-text">「英語モードにしたら、息子が自分からぬいぐるみに英語で話しかけ始めて驚きました。英語教室では黙っていた子なのに。」</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">T</div>
+            <div>
+              <div class="testimonial-name">T.S さん</div>
+              <div class="testimonial-role">5歳男の子のパパ</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up stagger-3">
+          <div class="testimonial-stars">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <p class="testimonial-text">「お願い機能で『歯磨きしよう』と伝えてもらったら、嫌がらずに歯磨きしてくれました。ぬいぐるみの言うことは聞くんですね（笑）」</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">A</div>
+            <div>
+              <div class="testimonial-name">A.Y さん</div>
+              <div class="testimonial-role">3歳男の子のママ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <span class="section-label">FAQ</span>
+      <h2>よくある質問</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            どんなぬいぐるみでも使えますか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              はい、基本的にどんなぬいぐるみでもお使いいただけます。AIネックレスをぬいぐるみに装着するだけなので、お子さまが既にお気に入りのぬいぐるみにそのまま使えます。ぬいぐるみ以外のものにも対応しています。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            対象年齢は何歳からですか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              3歳以上のお子さまを対象としています。会話ベースのおもちゃなので、ある程度おしゃべりができるようになったお子さまから楽しんでいただけます。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            英語がまったく話せなくても大丈夫ですか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              もちろんです。日本語と英語を自然に切り替えながら会話できるので、お子さまの英語レベルに合わせた対話が可能です。最初は日本語メインで、少しずつ英語を混ぜていく使い方がおすすめです。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Wi-Fi環境は必要ですか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              はい、AIとの会話にはWi-Fi接続が必要です。初回のデバイスペアリングにはBluetooth接続を使用し、その後の会話はWi-Fi経由でクラウドAIと通信します。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            子どもの会話データは安全ですか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              はい、お子さまのプライバシー保護を最優先にしています。すべての通信はTLS/HTTPSで暗号化されており、音声データは音声認識の精度向上にのみ使用します。会話内容をAIの学習に使用することはありません。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            兄弟で使う場合はどうすればいいですか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              1台のデバイスは1人のお子さま専用となります。メモリシステムがお子さま一人ひとりの会話を記憶してパーソナライズするため、兄弟でご利用の場合は2台のデバイスをおすすめしています。
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            サブスクリプションを解約するとどうなりますか？
+            <span class="faq-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              サブスクリプションを解約すると、AIとの会話機能はご利用いただけなくなります。ただし、それまでの会話履歴（思い出タブ）はアプリ内でいつでも振り返ることができます。再開はいつでも可能です。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta" id="cta">
+    <div class="container">
+      <h2>お子さまの「大好き」に<br>心を宿しませんか？</h2>
+      <p>cocoroaは2026年夏、日本でローンチ予定です。<br>事前登録いただいた方に、発売のお知らせと特別価格をご案内します。</p>
+      <a href="#" class="btn btn-primary">事前登録する（無料）</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="footer-logo">cocoroa</span>
+          <p>大好きなぬいぐるみに心を宿すAIネックレス。<br>株式会社Samurai AI が開発・提供しています。</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">機能</a></li>
+            <li><a href="#how-it-works">使い方</a></li>
+            <li><a href="#product">デバイス</a></li>
+            <li><a href="#pricing">料金</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">会社概要</a></li>
+            <li><a href="#">採用情報</a></li>
+            <li><a href="#">お問い合わせ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">利用規約</a></li>
+            <li><a href="#">プライバシーポリシー</a></li>
+            <li><a href="#">特定商取引法に基づく表記</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Samurai AI, Inc. All rights reserved.</span>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" aria-label="TikTok">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.97a8.35 8.35 0 004.76 1.49V7.01a4.84 4.84 0 01-1-.32z"/></svg>
+          </a>
+          <a href="#" aria-label="X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // FAQ Toggle
+    function toggleFaq(button) {
+      const item = button.parentElement;
+      const isActive = item.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+      if (!isActive) item.classList.add('active');
+    }
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // 3D Model Switcher
+    function switchModel(color, btn) {
+      document.querySelectorAll('.model-viewer').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('model-' + color).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // Close mobile menu
+          document.getElementById('navLinks').classList.remove('open');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
